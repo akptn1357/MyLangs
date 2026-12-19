@@ -1,92 +1,94 @@
-﻿# MyLangs — Delphi VCL uygulamaları için çoklu dil bileşeni
+# MyLangs — Multilingual localization for Delphi VCL applications
 
-MyLangs, Delphi VCL formlarındaki kullanıcıya görünen metinleri tek bir düzenleyicide yönetmenizi ve uygulama çalışırken dil değiştirmenizi sağlayan `TMyLangs` bileşenidir. Her dil için ayrı form tasarlamak yerine aynı formun Caption, Hint, Text, liste satırları ve koleksiyon metinlerine çeviri tanımlarsınız.
+MyLangs provides the `TMyLangs` component for managing user-facing text in Delphi VCL forms from a single editor and switching languages at runtime. Define translations for captions, hints, text properties, string-list entries, and collection items while keeping one form design for all languages.
 
-Çevirileri geliştirici girer. Bileşen; metinleri bulma, dillere göre saklama, seçilen dili uygulama ve tasarım sırasında bileşen adı değiştiğinde çevirileri yeni ada taşıma işlerini üstlenir. Örneğin `Button1.Caption` için girilmiş çeviriler, aynı butonun adı `btnKaydet` olduğunda korunur. Eski buton silinip aynı isimle başka bir buton oluşturulduğunda yeni nesne bu çevirileri devralmaz.
+Developers supply the translations. The component discovers text properties, stores their translations, applies the selected language, and preserves translations when a component is renamed in the designer. For example, translations entered for `Button1.Caption` remain associated with that button after it is renamed to `btnSave`. Deleting the button and creating a different one with the same name does not transfer the old translations to the new object.
 
-**Hedef ortam:** Windows VCL, Delphi 12 ve Delphi 13. Bileşen paleti: **MyComponents → TMyLangs**. Lisans: [MIT](LICENSE).
+**Target environment:** Windows VCL, Delphi 12 and Delphi 13. Component palette: **MyComponents → TMyLangs**. License: [MIT](LICENSE).
 
-## Temel özellikler
+## Features
 
-- Formun ve doğrudan sahibi olduğu bileşenlerin çevrilebilir özelliklerini RTTI ile tarar.
-- Dilleri sütunlar, özellik yollarını satırlar olarak gösterir; her satır için Active seçimi sunar.
-- Dil ekleme, yeniden adlandırma ve silme işlemlerinde diğer dillerin verilerini korur.
-- Düzenleyici her açıldığında yeni bileşenleri listeye alır, kaldırılan bileşenleri ayıklar ve mevcut çevirileri korur.
-- IDE tasarım bildirimleriyle ad değişikliklerini MyLangs penceresi kapalıyken de izler.
-- Çeviri ve takip bilgilerini DFM içinde saklar; düzenleyiciden MYL ve CSV dosyaları da üretir.
-- DCU/DCP/BPL dosyalarını Delphi SDK'sına, platforma ve yapılandırmaya göre ayrı dizinlerde oluşturur.
+- Discovers translatable properties through RTTI on the owner form and components directly owned by that form.
+- Displays languages as columns and property paths as rows, with an Active selection for each row.
+- Preserves other languages when adding, renaming, or deleting language columns.
+- Refreshes the property list whenever the editor opens, adding new components, removing deleted ones, and retaining existing translations.
+- Tracks component renames through IDE design notifications even when the MyLangs editor is closed.
+- Stores translation and tracking data in the DFM, with optional MYL and CSV copies produced by the editor.
+- Separates DCU/DCP/BPL output by Delphi SDK, target platform, and build configuration.
 
-## Kurulum
+## Installation
 
-### CMD ile
+### Using the CMD scripts
 
-Klasörü kalıcı bir konuma yerleştirin. Güncelleme yapıyorsanız kendi DFM/MYL dosyalarınızı yedekleyin ve paketin bütün dosya ve alt klasörlerini birlikte güncelleyin. Delphi IDE pencereleri kapalıyken:
+Place the project in a permanent directory. Before updating an existing installation, back up your DFM/MYL files and update all package files and subdirectories together. Close the Delphi IDE windows, then run:
 
 ```bat
 _Kur.cmd
 ```
 
-Komut önce paketleri derler, oluşan dosyaları ve BPL mimarisini doğrular; ardından uygun IDE kaydını ve Library Path/Browsing Path ayarlarını yapar. İşlem sonunda pencere açık kalır.
+The script builds the packages, validates the output files and BPL architecture, installs the appropriate packages, and configures the IDE Library Path and Browsing Path. The command window stays open when the operation finishes.
 
-Tek desteklenen SDK varsa otomatik seçilir. RAD Studio komut istemindeki geçerli `BDS` ortamı da kullanılabilir. Birden fazla sürüm arasında açık seçim yapmak için:
+A single supported SDK is selected automatically. The scripts can also use the current `BDS` environment from a RAD Studio command prompt. To choose explicitly between multiple installations:
 
 ```bat
 _Kur.cmd -BdsRoot "C:\Program Files (x86)\Embarcadero\Studio\23.0"
 _Kur.cmd -BdsRoot "C:\Program Files (x86)\Embarcadero\Studio\37.0"
 ```
 
-İlk örnek Delphi 12, ikinci örnek Delphi 13 içindir; kendi kurulum konumunuza göre uyarlayın. Ortak BPL dizinine yazma izni yoksa yönetici yetkisi gerekebilir. IDE ayarları, komutu çalıştıran Windows kullanıcısına kaydedilir.
+The first example selects Delphi 12; the second selects Delphi 13. Adjust the paths to match your installation. Administrator privileges may be required if you cannot write to the shared BPL directory. IDE settings are registered for the Windows user running the script.
 
-| Komut | İşlev |
+The script filenames retain their Turkish names:
+
+| Script | Purpose |
 |---|---|
-| `_Kur.cmd` | Derler, doğrular, BPL dosyalarını yerleştirir ve IDE'ye kaydeder. |
-| `_Derle.cmd` | Kurulum kaydını değiştirmeden paketleri ve DCU/DCP dosyalarını üretir. |
-| `_Yollari-Ekle.cmd` | Seçilen SDK/platform için kütüphane ve kaynak gezinme yollarını ayarlar. |
+| `_Kur.cmd` | Builds, validates, deploys BPL files, and registers the design package in the IDE. |
+| `_Derle.cmd` | Builds packages and DCU/DCP output without changing IDE package registration. |
+| `_Yollari-Ekle.cmd` | Configures library and source browsing paths for the selected SDK and platform. |
 
-Bu komutlarda `-BdsRoot`, `-Platform All/Win32/Win64` ve `-Config Release/Debug` kullanılabilir. Varsayılan hedefler Win32 ve Win64, yapılandırma Release'tir. Yalnızca yol değişikliği önizlemesi için `_Yollari-Ekle.cmd -WhatIf` kullanın. Kaynak güncellemesinden sonra yeniden derleme gerektiğinden kurulumda `-SkipBuild` kullanmayın.
+All three scripts accept `-BdsRoot`, `-Platform All/Win32/Win64`, and `-Config Release/Debug`. The defaults are both Win32 and Win64 with the Release configuration. To preview path changes only, use `_Yollari-Ekle.cmd -WhatIf`. Do not use `-SkipBuild` when installing updated source files: the packages need to be rebuilt.
 
-### IDE içinden
+### Using the IDE
 
-1. Kullanmak istediğiniz Delphi IDE'sinde [MyLangs.groupproj](MyLangs.groupproj) dosyasını açın.
-2. Release veya Debug yapılandırmasını ve IDE'nin yükleyebileceği paket mimarisini seçin.
-3. Önce `MyLangs_RT`, ardından `MyLangs_DT` için Build uygulayın.
-4. Yalnızca `MyLangs_DT` paketini Install edin. Runtime paketine ayrıca Install uygulanmaz.
+1. Open [MyLangs.groupproj](MyLangs.groupproj) in the Delphi IDE you want to use.
+2. Select Release or Debug and a package architecture that the IDE can load.
+3. Build `MyLangs_RT` first, followed by `MyLangs_DT`.
+4. Install only `MyLangs_DT`. The runtime package is loaded as a dependency and is not separately installed as a design package.
 
-32 bit IDE, Win32 tasarım BPL'si; 64 bit IDE, Win64 tasarım BPL'si yükler. Uygulamanın hedef mimarisi ayrı bir konudur: 32 bit Delphi IDE'sinde Win64 uygulama geliştirmek için Win64 runtime çıktısı da üretilebilir. Seçilen SDK'da Win64 `designide.dcp` yoksa CMD betiği Win64 tasarım paketini zorlamaz; Win64 runtime paketini üretir. Tasarım desteği varsa ilgili DT paketi de derlenir.
+A 32-bit IDE loads a Win32 design BPL; a 64-bit IDE loads a Win64 design BPL. The application's target architecture is a separate choice: a 32-bit Delphi IDE can also produce Win64 runtime output for a 64-bit application. If the selected SDK does not provide Win64 `designide.dcp`, the CMD scripts build the Win64 runtime package without attempting an unsupported Win64 design package. When design support is available, the corresponding DT package is built as well.
 
-Delphi 13'e sabit bir `VER370` derleme engeli yoktur. Paket projeleri açıldıkları IDE'nin derleyicisini kullanır; CMD algılama ve kurulum desteği Delphi 12/13 için hazırlanmıştır.
+There is no Delphi 13-only `VER370` compilation restriction. Package projects use the compiler of the IDE in which they are opened; automatic SDK detection and CMD installation support are provided for Delphi 12 and 13.
 
-## İlk kullanım
+## Getting started
 
-1. Formunuza paletten bir `TMyLangs` bırakın. Her formun çevirilerini kendi MyLangs bileşeniyle yönetmek uygundur.
-2. Bileşene çift tıklayarak Settings düzenleyicisini açın.
-3. Languages bölümünden dil adlarını ekleyin; örneğin `Turkish`, `English`.
-4. Özellik satırlarına karşılık gelen dil sütunlarını doldurun. Active seçimi, satırın çalışma zamanı çeviri verisine aktarılıp aktarılmayacağını belirler.
-5. Gerekirse Object Inspector'da `DefaultLanguage` seçin. Bu ad Languages listesinde bulunmalıdır.
-6. MyLangs düzenleyicisinde Save Data, ardından Delphi'de Save All uygulayın.
+1. Drop a `TMyLangs` component onto your form. Using a separate MyLangs component for each form keeps its translations together.
+2. Double-click the component to open the Settings editor.
+3. Add language names in the Languages section, such as `Turkish` and `English`.
+4. Enter translations in the language columns next to each property. The Active selection determines whether a row is included in the runtime translation data.
+5. Optionally select `DefaultLanguage` in the Object Inspector. Its name must already exist in the Languages list.
+6. Choose Save Data in the MyLangs editor, then Save All in Delphi.
 
-Save Data ile MYL/CSV kopyası üretirken ilgili formun kaynak birimini açık ve kaydedilmiş tutun. Dosya konumu IDE'nin geçerli kaynak editöründen alınır. Runtime çevirilerini uygulamak için normal kullanımda harici MYL dosyasını kullanıcı bilgisayarına kopyalamak gerekmez; veri DFM içinde bulunur.
+When producing MYL/CSV copies with Save Data, keep the relevant form's source unit open and saved. The output location is obtained from the IDE's current source editor. Normal runtime translation does not require deploying the external MYL file to the user's machine: the data is stored in the DFM.
 
-### Uygulama çalışırken dil değiştirme
+### Switching languages at runtime
 
 ```delphi
-// Dil ve çeviri sütunları önceden MyLangs düzenleyicisinde tanımlanmış olmalıdır.
+// Define the language and its translation column in the MyLangs editor first.
 if not MyLangs1.ChangeLanguage('English') then
-  ShowMessage('Dil uygulanamadı. Dil tanımını ve çeviri verisini kontrol edin.');
+  ShowMessage('Could not apply the language. Check its definition and translation data.');
 ```
 
 ```delphi
-// Varsayılan dili seçmek tek başına anlık dil değiştirme işlemi değildir.
+// Selecting a default language does not immediately switch the current language.
 MyLangs1.DefaultLanguage := 'Turkish';
 MyLangs1.ChangeToDefaultLanguage;
 
-// Tasarımdan alınan özgün metinleri yeniden uygula:
+// Reapply the original text captured from the form:
 MyLangs1.ChangeLanguage('DefaultValue');
 ```
 
-`DefaultValue`, özgün metin sütununu seçmek için kullanılan özel addır; yeni bir dil adı olarak eklemeyin. Varsayılan dil atanmışsa bileşenin runtime `Loaded` aşamasında otomatik uygulanır. `ChangeLanguage` çağrısı `DefaultLanguage` özelliğini değiştirmez.
+`DefaultValue` is a special name for selecting the original-text column; do not add it as a language. When a default language is configured, it is applied automatically during the component's runtime `Loaded` stage. Calling `ChangeLanguage` does not change the `DefaultLanguage` property.
 
-Bir ComboBox ile seçim yapılacaksa seçimsiz durumu kontrol edin:
+If a ComboBox is used for language selection, handle the case where nothing is selected:
 
 ```delphi
 procedure TForm1.ComboBox1Change(Sender: TObject);
@@ -97,87 +99,87 @@ begin
 end;
 ```
 
-ComboBox listesini `MyLangs1.Languages` üzerinden doldurabilirsiniz. Boş çeviri hücresinde o özelliğe atama yapılmaz; ekrandaki mevcut metin korunur. Böyle bir hücre otomatik olarak özgün metne dönüş anlamına gelmez.
+You can populate the ComboBox from `MyLangs1.Languages`. An empty translation cell skips assignment for that property and leaves its current text unchanged. It does not automatically restore the original text.
 
-## Teknik çalışma mantığı
+## Technical architecture
 
-### Runtime ve tasarım paketleri
+### Runtime and design packages
 
-| Birim/paket | Görev |
+| Unit/package | Responsibility |
 |---|---|
-| [MyLangsRT.pas](MyLangsRT.pas), `MyLangs_RT` | Bileşen, veri akışı, sıkıştırma, dil seçimi ve özelliklere metin atama. Runtime paketi `rtl` ve `vcl` kullanır. |
-| [uSettings.pas](uSettings.pas) | Özellik tarama, çeviri grid'i, yeniden eşleştirme, MYL/CSV kaydı ve runtime tablo üretimi. |
-| [uLanguages.pas](uLanguages.pas), [uDataManipulation.pas](uDataManipulation.pas) | Dil sütunlarının yönetimi ve FireDAC JSON tablo dönüşümleri. |
-| [uMyLangsDesignSync.pas](uMyLangsDesignSync.pas) | IDE bildirimleri, ad takibi, ertelenmiş eşitleme ve kayıt öncesi senkronizasyon. |
-| [uMyLangsDTRegister.pas](uMyLangsDTRegister.pas), `MyLangs_DT` | Palet, bileşen/özellik editörleri ve tasarım zamanı kayıtları. |
+| [MyLangsRT.pas](MyLangsRT.pas), `MyLangs_RT` | Component implementation, streaming, compression, language selection, and property assignment. The runtime package depends on `rtl` and `vcl`. |
+| [uSettings.pas](uSettings.pas) | Property discovery, translation grid, reconciliation, MYL/CSV output, and runtime table generation. |
+| [uLanguages.pas](uLanguages.pas), [uDataManipulation.pas](uDataManipulation.pas) | Language-column management and FireDAC JSON table transformations. |
+| [uMyLangsDesignSync.pas](uMyLangsDesignSync.pas) | IDE notifications, rename tracking, deferred synchronization, and synchronization before saving. |
+| [uMyLangsDTRegister.pas](uMyLangsDTRegister.pas), `MyLangs_DT` | Palette registration, component/property editors, and design-time integration. |
 
-FireDAC, SQLite LocalSQL ve DesignIntf/ToolsAPI tasarım paketine aittir. Runtime dil uygulaması FireDAC sorgusu veya IDE servisi çalıştırmaz. Uygulama runtime paketleriyle dağıtılıyorsa ilgili MyLangs_RT BPL'si ve bağımlılıkları aynı Delphi sürümü/mimarisiyle sağlanmalıdır; statik derleme farklı bir dağıtım tercihidir.
+FireDAC, SQLite LocalSQL, and DesignIntf/ToolsAPI belong to the design package. Applying translations at runtime does not execute FireDAC queries or IDE services. If your application uses runtime packages, deploy the appropriate MyLangs_RT BPL and its dependencies built with the same Delphi version and architecture. Static linking is a separate deployment option.
 
-### Özellik taraması ve tablo modeli
+### Property discovery and table structure
 
-Düzenleyici, `TRttiContext` ile okunabilir published özellikleri inceler. Yazılabilir metin özelliklerinden Caption, Hint ve adı Text ile bitenler toplanır. `TStrings` satırları ve `TCollection` öğelerinin uygun alt özellikleri yol ifadelerine dönüştürülür. Derinlik sınırı ve ziyaret edilen nesne listesi, döngülü nesne ilişkilerinde sınırsız dolaşmayı önler.
+The editor uses `TRttiContext` to inspect readable published properties. It collects writable text properties named Caption or Hint, and properties whose names end in Text. `TStrings` entries and suitable properties of `TCollection` items become indexed property paths. A depth limit and a visited-object list prevent unbounded traversal of cyclic object relationships.
 
-Örnek yollar:
+Example paths:
 
 ```text
 Form1.Caption
-btnKaydet.Caption
+btnSave.Caption
 Memo1.Lines[0]
 ComboBox1.Items[0]
 StatusBar1.Panels[0].Text
 ```
 
-Düzenlenebilir veri bir FireDAC `TFDMemTable` tablosudur:
+The editable data is held in a FireDAC `TFDMemTable`:
 
-| Alan | Anlam |
+| Field | Meaning |
 |---|---|
-| `rID` | Satır kimliği. |
-| `Active` | Runtime dışa aktarım seçimi; `1` olan satırlar alınır. |
-| `Property` | Bileşen/özellik yolu. |
-| `DefaultValue` | Form taramasından alınan özgün metin. |
-| `PropName`, `PropType`, `PropTypeKind` | Özellik adı ve RTTI tür bilgileri. |
-| Her dil için ek sütun | O dile ait çeviri. |
+| `rID` | Row identifier. |
+| `Active` | Runtime export selection; rows with value `1` are included. |
+| `Property` | Component/property path. |
+| `DefaultValue` | Original text captured from the form. |
+| `PropName`, `PropType`, `PropTypeKind` | Property name and RTTI type metadata. |
+| One additional column per language | Translation for that language. |
 
-Her açılışta güncel özellik listesi yeniden oluşturulur; eski satırlar özellik yoluyla eşleştirilerek çeviriler ve Active seçimleri korunur. Silinen özellikler yeni listede yer almaz. Yeniden adlandırılmış bileşenlerde önce referans eşleştirmesiyle yollar düzeltilir. Dil şeması dönüşümleri ayrı tablolar üzerinde yapılır; bir açık sorgunun kaynak tablosu işlem sırasında boşaltılmaz.
+Each time the editor opens, it rebuilds the current property list and matches old rows by property path to preserve translations and Active selections. Deleted properties disappear from the new list. Paths for renamed components are first reconciled using their component references. Language-schema transformations use separate datasets rather than emptying a table while an open query is reading it.
 
-Runtime tablo üretimi, verilen veri kümesinden doğrudan okur. Grid'e bağlı sorgunun SQL'i veya alan nesneleri değiştirilmez; kaynak satır konumu geri yüklenir. Yenilemede önceki JSON metninin sahipliği yerel bir snapshot ile korunur; alan değiştirildikten sonra serbest bırakılmış eski metin karşılaştırılmaz.
+Runtime export reads directly from the supplied dataset. It does not change the SQL or field objects of the query bound to the grid, and it restores the source record position. During refresh, the previous JSON text is retained in an owned local snapshot so that replacing the component's data cannot leave a dangling string reference for the final comparison.
 
-### DFM ve harici dosyalar
+### DFM storage and external files
 
-| Saklama alanı | İçerik |
+| Storage | Content |
 |---|---|
-| DFM `ComponentBindings` | Takip edilen gerçek bileşen referansları ve son bilinen adları. |
-| DFM `TranslationTable` | Düzenlenebilir tablonun JSON metni; Active olmayan kayıtlar da korunur. |
-| DFM `Data` | Dil uygulaması için hazırlanan sıkıştırılmış runtime tablo. |
-| `*.MYL` | FireDAC JSON biçimindeki düzenlenebilir tablo kopyası. |
-| `*.CSV` | Tabloyu incelemek/aktarmak için üretilen metin kopyası. |
+| DFM `ComponentBindings` | Tracked component references and their last known names. |
+| DFM `TranslationTable` | JSON text of the editable table, including inactive rows. |
+| DFM `Data` | Compressed runtime translation table. |
+| `*.MYL` | Editable table copy in FireDAC JSON format. |
+| `*.CSV` | Text copy for inspecting or exporting the table. |
 
-Runtime tablo başlığı `Property`, `DefaultValue` ve dil adlarından oluşur. Hücreler `Delimiter` ile ayrılır; varsayılan ayırıcı `^@~` değeridir. Metin UTF-8'e çevrilip zlib ile sıkıştırılarak içeride hex biçiminde tutulur. Eski DFM uyumluluğu için `Data` yazılırken bu hex metni tekrar sıkıştırılıp binary property olarak saklanır. Okuma ters işlemlerle runtime tabloyu geri üretir.
+The runtime table header contains `Property`, `DefaultValue`, and the language names. Cells are separated by `Delimiter`, whose default value is `^@~`. The text is encoded as UTF-8, compressed with zlib, and held internally as hexadecimal text. To preserve compatibility with the original DFM format, writing `Data` compresses that hexadecimal text again and stores it as a binary property. Reading reverses these operations to recover the runtime table.
 
-Public `CompressedData` özelliğinin getter/setter değeri açılmış tablo **metnidir**; sıkıştırma bileşenin içinde yapılır. `MemTableData` düzenlenebilir JSON'u taşır. Bu alanlar, sıradan dil seçimi için doğrudan değiştirilmek zorunda değildir.
+The public `CompressedData` property's getter and setter expose the **uncompressed table text**; compression is handled internally. `MemTableData` contains the editable JSON. Neither property needs to be changed directly for ordinary language selection.
 
-MYL/CSV adları, sahibi form sınıfının birim adı ve MyLangs bileşen adından oluşturulur; örneğin `uMain_MyLangs1.MYL`. Bunları formun kaynaklarıyla birlikte koruyun. Otomatik ad eşitlemesi DFM'deki veriyi günceller; harici MYL/CSV dosyalarının üzerine kendiliğinden yazmaz. Harici kopyaları yenilemek için Save Data kullanılır. Birim/dosya adı veya konumu değişiklikleri harici dosyalara ayrıca yansıtılmalıdır.
+MYL/CSV filenames are derived from the owner form class's unit name and the MyLangs component name, for example `uMain_MyLangs1.MYL`. Keep these copies with the form's sources. Automatic rename synchronization updates the DFM data but does not overwrite external MYL/CSV files. Use Save Data to refresh those copies. Changes to a unit's filename or location must also be reflected in the external files.
 
-### Bileşen adı değişikliklerinin otomatik takibi
+### Automatic component rename tracking
 
-Takip, Caption benzerliğine veya eski/yeni isim tahminine dayanmaz. `TMyLangsBinding`, bileşenin kendisini ve `LastName` değerini tutar. DFM yeniden okunurken Delphi'nin bileşen referansı çözümlemesi bu bağları tekrar kurar. Böylece süreç içindeki nesne adreslerinin değişmesi takip bilgisini tek başına kaybettirmez.
+Tracking uses component identity rather than matching captions or guessing relationships between old and new names. `TMyLangsBinding` stores the component reference and its `LastName`. When a DFM is read again, Delphi resolves those references, so changes in process-local object addresses do not by themselves lose the tracking information.
 
-1. Tasarım paketindeki `IDesignNotification` gözlemcisi, tasarımcı açılışı ve değişiklik bildirimlerini alır.
-2. Bildirim çağrısı içinde nesne listesini taramak yerine işi kuyruğa ekler; yaklaşık 50 ms aralıklı VCL zamanlayıcısı ana iş parçacığında işler.
-3. Referans aynı, isim farklıysa ilgili yol önekleri runtime verisinde ve düzenlenebilir tabloda güncellenir. Dil hücreleri ve Active değeri korunur.
-4. Silmede `TComponent.Notification(opRemove)` referansı boşaltır. Aynı ada sahip yeni bir nesne farklı referans olduğundan eski çeviriler ona bağlanmaz.
-5. Yeniden giriş koruması ve editör güncelleme sayacı, tarama sırasında eşitlemenin tekrar başlamasını engeller. Kapanan tasarımcının bekleyen işi iptal edilir.
-6. Form zamanlayıcı çalışmadan kaydedilirse `DefineProperties` öncesindeki hazırlık kancası eşitlemeyi tamamlar. Normal Delphi Save/Save All yeterlidir.
+1. An `IDesignNotification` observer in the design package receives designer-open and modification notifications.
+2. It queues work instead of traversing component lists within the notification callback. A VCL timer with an approximately 50 ms interval processes the queue on the main thread.
+3. If the reference is unchanged but the name differs, the relevant path prefixes are updated in both the runtime data and the editable table. Translation cells and Active values are preserved.
+4. On deletion, `TComponent.Notification(opRemove)` clears the reference. A different object with the same name therefore does not inherit the deleted object's translations.
+5. Reentrancy protection and an editor-update counter prevent synchronization from restarting during property discovery. Pending work for a closing designer is cancelled.
+6. If the form is saved before the timer runs, the preparation hook used by `DefineProperties` completes synchronization before the custom data is written. Normal Delphi Save/Save All is sufficient.
 
-Ad takibi için her değişiklikten sonra MyLangs penceresini açmanız gerekmez. Yeni eklenen bileşenlerin çevrilecek özelliklerini görmek ve çeviri girmek için düzenleyiciyi açın. Çok eski, yalnızca MYL dosyası kullanan formlarda geçiş sırasında bir kez veriyi düzenleyicide yükleyip kaydetmek ve formu kaydetmek gerekir. Takip kaydı oluşmadan önce yapılmış ad değişiklikleri kesin olarak tahmin edilemez.
+You do not need to open the MyLangs editor after every rename. Open it to discover properties of newly added components and enter their translations. When migrating a very old form that stores its editable data only in a MYL file, load and save it once in the editor, then save the form. Renames performed before tracking was initialized cannot be inferred reliably.
 
-### Runtime'da dilin uygulanması
+### Applying a language at runtime
 
-`ChangeLanguage`, dili Languages listesindeki sütunla eşleştirir, sıkıştırılmış tabloyu açar ve satırların sütun sayısını atama öncesinde doğrular. Yolun ilk bileşenini sahibi formda/bileşen listesinde, gerekirse Application üzerinde arar. RTTI ile alt nesnelere ilerler; indeksli `TStrings` ve `TCollection` yollarını çözer; yazılabilir hedefe metin atar.
+`ChangeLanguage` finds the language's column in the Languages list, decompresses the table, and validates the number of cells in each row before assigning values. It resolves the first path element against the owner form and its component list, with Application as a fallback. RTTI is used to traverse nested objects, resolve indexed `TStrings` and `TCollection` paths, and assign text to writable targets.
 
-Bilinmeyen dil, boş veri/ayırıcı veya eksik sütunlu satır için `False` dönebilir. Geçersiz özellik, indeks veya salt okunur hedef gibi RTTI hataları istisna üretebilir. `True` sonucu uygulamadaki her hedefin bulunduğunu garanti etmez: bulunamayan kök bileşen atlanır. Bütün atamalar için genel bir geri alma işlemi yoktur.
+An unknown language, empty data/delimiter, or a row with missing columns can return `False`. Invalid properties, indexes, or read-only targets can raise exceptions. A `True` result does not guarantee that every target in the application was found: missing root components are skipped. There is no transaction-wide rollback for all property assignments.
 
-## Çıktı dizinleri ve proje yapısı
+## Output directories and project layout
 
 ```text
 MyLangs/
@@ -185,57 +187,57 @@ MyLangs/
   MyLangs.groupproj
   MyLangs_RT.dpk / .dproj
   MyLangs_DT.dpk / .dproj
-  *.pas, *.dfm, *.res             Bileşen ve editör kaynakları
-  Setup/Delphi/                  Genel kurulum/derleme betikleri
+  *.pas, *.dfm, *.res             Component and editor sources
+  Setup/Delphi/                  Shared build and installation scripts
   Lib/Studio23.0/Win32|Win64/Release|Debug/
   Lib/Studio37.0/Win32|Win64/Release|Debug/
   Bin/Studio23.0/Win32|Win64/Release|Debug/
   Bin/Studio37.0/Win32|Win64/Release|Debug/
-  Demo/                          Örnek uygulama
-  Tests/                         Çalışma testleri
-  Build/                         Gerektiğinde oluşan günlük/test/yedek dizinleri
+  Demo/                          Sample application
+  Tests/                         Regression programs
+  Build/                         Generated logs, test output, and backups
 ```
 
-`Studio23.0`, Delphi 12 SDK'sını; `Studio37.0`, Delphi 13 SDK'sını belirtir. DCU ve DCP dosyaları Lib, CMD ile üretilen BPL hazırlama dosyaları Bin altına çıkar. IDE'den BPL derlemesi seçilen SDK'nın ortak BPL klasörünü kullanır. IDE'de Base seçilirse çıktı dizininin son kısmı Base olabilir; normal kullanımda Release/Debug seçin.
+`Studio23.0` identifies the Delphi 12 SDK; `Studio37.0` identifies Delphi 13. DCU and DCP files are written under Lib, while CMD builds stage BPL files under Bin. IDE builds use the selected SDK's shared BPL directory. Selecting Base in the IDE can create a Base output subdirectory; use Release/Debug for normal builds.
 
-Delphi sürümleri veya Win32/Win64 arasında DCU/BPL paylaşmayın. Ana kaynak klasöründe eski DCU tutmak gerekmez. Build altındaki günlük ve yedekler çalışmanın kaynağı değildir; gerekli dizinler betikler tarafından yeniden oluşturulur. Build silinirse eski kurulum geri dönüş yedekleri de silinir.
+Do not share DCU/BPL files between Delphi versions or Win32/Win64 targets. Old DCUs are not needed in the source root. The scripts recreate required Build directories. Deleting Build also removes any installation rollback backups stored there.
 
-## Kapsam ve mevcut sınırlar
+## Scope and current limitations
 
-- Tarama ve kimlik takibi, MyLangs sahibi form ve doğrudan onun sahip olduğu bileşenler içindir. Bağımsız frame düzenlemeleri, başka forma kopyalama ve dışarıdan DFM düzenleme aynı garantinin kapsamında değildir.
-- Tasarım bildirimleri runtime'da kodla yapılan Name değişikliklerini izleyen bir servis değildir.
-- Koleksiyon/string listesi yolları indeks içerir. Satırların yeniden sıralanmasının semantik olarak takip edildiği varsayılmamalıdır.
-- Yeni dil alanları `ftWideString(100)`, özgün metin ve yol alanları 300 karakterlik tanımlarla oluşturulur. Uzun metin ihtiyacında tablo şemasını ayrıca değerlendirin.
-- Hücrelerde Delimiter'ın kendisi veya satır sonu bulunması mevcut tablo biçiminde desteklenmez; dışa aktarım açık hata verir. Memo metinleri ayrı `Lines[n]` satırlarıyla yönetilebilir.
-- Dil adlarında boş değer, metadata adları, kontrol karakterleri, çift tırnak ve iki nokta reddedilir; düzenleyici ayrıca ayırıcı kullanımını ve tekrar eden adları denetler.
-- Harici MYL dosyasını elle içe aktarmak açık bir veri değiştirme işlemidir. Eski bir kopyayı içe aktarmadan önce güncel form/veriyi yedekleyin.
+- Property discovery and identity tracking cover the MyLangs owner form and components directly owned by it. Independent frame changes, copying components to other forms, and editing DFM files outside the IDE are outside this guarantee.
+- Design notifications do not provide a runtime service for tracking Name changes made by application code.
+- Collection and string-list paths contain indexes. Reordering entries is not guaranteed to preserve their semantic identity.
+- New language fields are defined as `ftWideString(100)`; original-text and property-path fields are defined with a length of 300 characters. Review the table schema separately if longer text is required.
+- The current table format does not support a cell containing the delimiter itself or a line break; export raises an explicit error. Memo content can be managed through separate `Lines[n]` rows.
+- Empty language names, metadata names, control characters, double quotes, and colons are rejected. The editor also checks for delimiter use and duplicate language names.
+- Manually importing an external MYL file replaces data. Back up the current form/data before importing an older copy.
 
-## Testler ve sorun giderme
+## Tests and troubleshooting
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Tests\Run-Tests.ps1 -BdsRoot "C:\Program Files (x86)\Embarcadero\Studio\23.0"
 ```
 
-Beş program her seçilen mimaride derlenip çalışır: RuntimeTests, DataTests, EditorTests, DemoTests ve NotificationTests. Çıktılar `Build\Tests` altındadır. `Tests\Stubs` yalnızca testlerin kontrollü IDE arayüzleridir; üretim Library Path'ine eklemeyin.
+Five programs are built and run for each selected architecture: RuntimeTests, DataTests, EditorTests, DemoTests, and NotificationTests. Output is stored under `Build\Tests`. `Tests\Stubs` contains controlled IDE interfaces for the tests only; do not add it to the production Library Path.
 
-Doğrulanan kapsam: Delphi 12 ile Win32 runtime/tasarım ve Win64 runtime paket derlemeleri; beş programın iki mimaride toplam on başarılı çalıştırması. Unicode, büyük veri, 300 dil, DFM/MYL, ad takası, silme/yeniden oluşturma, bildirim yeniden girişi, anında kayıt, metin yaşam süresi ve açık grid çizimi sınandı. Kullanıcı ayrıca kendi ortamında ad taşıma ve aynı adla yeniden oluşturulan bileşenin çeviri devralmaması senaryolarını doğruladı.
+Verified coverage includes Delphi 12 Win32 runtime/design package builds, Win64 runtime package builds, and ten successful runs of the five programs across both architectures. Tests cover Unicode, large data, 300 languages, DFM/MYL storage, name swaps, deletion/recreation, notification reentrancy, immediate saving, string lifetime, and painting a live grid. The user also confirmed rename preservation and isolation of a newly created component with a reused name in their own environment.
 
-Delphi 13 desteği aynı projelerde korunur; geliştirme bilgisayarında Delphi 13 IDE yüklemesi/derlemesi ayrıca doğrulanmadı. Kontrollü test bildirimleri gerçek IDE kullanımının tümünü temsil etmez.
+Delphi 13 support is retained in the same projects; a Delphi 13 IDE build/load was not separately verified on the development machine. Controlled notification tests do not represent every real IDE interaction.
 
-| Konum | İçerik |
+| Location | Content |
 |---|---|
-| `Build\Setup\Logs` | Son CMD derleme/kurulum işleminin günlüğü. |
-| `Build\Studio23.0\Logs` veya `Build\Studio37.0\Logs` | Paket bazında derleme günlükleri. |
-| Aynı SDK'nın `InstallBackup` / `PathBackup` dizinleri | Önceki BPL/kayıt defteri ve yol ayarı yedekleri. |
-| `%TEMP%\MyLangs-Editor-error.log` | Editör hatasında son aşama ve ilgili özellik yolu. |
+| `Build\Setup\Logs` | Log of the most recent CMD build or installation task. |
+| `Build\Studio23.0\Logs` or `Build\Studio37.0\Logs` | Per-package build logs. |
+| `InstallBackup` / `PathBackup` under the corresponding SDK's Build directory | Previous BPL/registry state and library-path backups. |
+| `%TEMP%\MyLangs-Editor-error.log` | Last editor stage and relevant property path when an error occurs. |
 
-Sorun bildirirken Delphi sürümü, IDE mimarisi, hedef platform/yapılandırma, uygulanan işlem ve günlüğün son tarihli satırlarını ekleyin.
+When reporting a problem, include the Delphi version, IDE architecture, target platform/configuration, the operation performed, and the newest relevant log entries.
 
-## Lisans ve geliştirme notu
+## License and development note
 
-Proje [MIT lisansıyla](LICENSE) dağıtılır. Lisans dosyasındaki yazar ve telif bildirimi korunur. Önceki geliştirici notuna göre projede yapay zekâ araçlarından ve Stack Overflow'daki yanıtlardan yararlanılmıştır.
+The project is distributed under the [MIT license](LICENSE). The author and copyright notice in the license file are retained. The original development note states that AI tools and Stack Overflow answers were used during development.
 
-## Ekran görüntüleri
+## Screenshots
 
 ![image](https://github.com/user-attachments/assets/6df11289-d430-42b7-93b7-a4301343bce0)
 
