@@ -23,7 +23,7 @@ Developers supply the translations. The component discovers text properties, sto
 Place the project in a permanent directory. Before updating an existing installation, back up your DFM/MYL files and update all package files and subdirectories together. Close the Delphi IDE windows, then run:
 
 ```bat
-_Kur.cmd
+_Install.cmd
 ```
 
 The script builds the packages, validates the output files and BPL architecture, installs the appropriate packages, and configures the IDE Library Path and Browsing Path. The command window stays open when the operation finishes.
@@ -31,21 +31,21 @@ The script builds the packages, validates the output files and BPL architecture,
 A single supported SDK is selected automatically. The scripts can also use the current `BDS` environment from a RAD Studio command prompt. To choose explicitly between multiple installations:
 
 ```bat
-_Kur.cmd -BdsRoot "C:\Program Files (x86)\Embarcadero\Studio\23.0"
-_Kur.cmd -BdsRoot "C:\Program Files (x86)\Embarcadero\Studio\37.0"
+_Install.cmd -BdsRoot "C:\Program Files (x86)\Embarcadero\Studio\23.0"
+_Install.cmd -BdsRoot "C:\Program Files (x86)\Embarcadero\Studio\37.0"
 ```
 
 The first example selects Delphi 12; the second selects Delphi 13. Adjust the paths to match your installation. Administrator privileges may be required if you cannot write to the shared BPL directory. IDE settings are registered for the Windows user running the script.
 
-The script filenames retain their Turkish names:
+The following command scripts are available:
 
 | Script | Purpose |
 |---|---|
-| `_Kur.cmd` | Builds, validates, deploys BPL files, and registers the design package in the IDE. |
-| `_Derle.cmd` | Builds packages and DCU/DCP output without changing IDE package registration. |
-| `_Yollari-Ekle.cmd` | Configures library and source browsing paths for the selected SDK and platform. |
+| `_Install.cmd` | Builds, validates, deploys BPL files, and registers the design package in the IDE. |
+| `_Build.cmd` | Builds packages and DCU/DCP output without changing IDE package registration. |
+| `_Add-Paths.cmd` | Configures library and source browsing paths for the selected SDK and platform. |
 
-All three scripts accept `-BdsRoot`, `-Platform All/Win32/Win64`, and `-Config Release/Debug`. The defaults are both Win32 and Win64 with the Release configuration. To preview path changes only, use `_Yollari-Ekle.cmd -WhatIf`. Do not use `-SkipBuild` when installing updated source files: the packages need to be rebuilt.
+All three scripts accept `-BdsRoot`, `-Platform All/Win32/Win64`, and `-Config Release/Debug`. The defaults are both Win32 and Win64 with the Release configuration. To preview path changes only, use `_Add-Paths.cmd -WhatIf`. Do not use `-SkipBuild` when installing updated source files: the packages need to be rebuilt.
 
 ### Using the IDE
 
@@ -183,7 +183,7 @@ An unknown language, empty data/delimiter, or a row with missing columns can ret
 
 ```text
 MyLangs/
-  _Kur.cmd, _Derle.cmd, _Yollari-Ekle.cmd
+  _Install.cmd, _Build.cmd, _Add-Paths.cmd
   MyLangs.groupproj
   MyLangs_RT.dpk / .dproj
   MyLangs_DT.dpk / .dproj

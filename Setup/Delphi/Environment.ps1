@@ -36,7 +36,7 @@ function Find-Delphi {
         try { (Get-MyLangsDelphiInfo $_).Root } catch { }
     } | Sort-Object -Unique)
     if($valid.Count -eq 1) { return $valid[0] }
-    if($valid.Count -gt 1) { throw ("Birden fazla Delphi bulundu. _Kur.cmd -BdsRoot ile secin:`n"+($valid -join "`n")) }
+    if($valid.Count -gt 1) { throw ("Birden fazla Delphi bulundu. _Install.cmd -BdsRoot ile secin:`n"+($valid -join "`n")) }
     throw 'Delphi 12/13 bulunamadi. -BdsRoot ile kurulum klasorunu belirtin.'
 }
 
