@@ -54,6 +54,7 @@ end;
 
 procedure TfrmDilDemo.ComboBox2Change(Sender: TObject);
 begin
+if (ComboBox2.ItemIndex < 0) or (ComboBox2.ItemIndex >= ComboBox2.Items.Count) then Exit;
 MyLangs1.ChangeLanguage(ComboBox2.Items[ComboBox2.ItemIndex]);
 StatusBar1.Panels[0].Text:= 'Selected Language: ' +
 ComboBox2.Items[ComboBox2.ItemIndex];
@@ -78,6 +79,7 @@ end;
 
 procedure TfrmDilDemo.ListBox1Click(Sender: TObject);
 begin
+if (ListBox1.ItemIndex < 0) or (ListBox1.ItemIndex >= ListBox1.Items.Count) then Exit;
 { }
 
 MyLangs1.ChangeLanguage(ListBox1.Items[ListBox1.ItemIndex]);

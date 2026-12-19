@@ -79,3 +79,14 @@ __recovery/
 
 # Boss dependency manager vendor folder https://github.com/HashLoad/boss
 modules/
+
+# MyLangs generated output and local IDE metadata
+/Build/
+/Bin/**
+!/Bin/**/
+!/Bin/**/README.txt
+/Lib/**
+!/Lib/**/
+!/Lib/**/README.txt
+*.otares
+*.log

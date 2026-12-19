@@ -1,0 +1,18 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup><ProjectGuid>{17809124-0A83-4BFE-839C-E634BD412B2E}</ProjectGuid></PropertyGroup>
+  <ItemGroup><Projects Include="MyLangs_RT.dproj"><Dependencies /></Projects><Projects Include="MyLangs_DT.dproj"><Dependencies>MyLangs_RT.dproj</Dependencies></Projects></ItemGroup>
+  <ProjectExtensions>
+    <Borland.Personality>Default.Personality.12</Borland.Personality><Borland.ProjectType />
+    <BorlandProject><Default.Personality /></BorlandProject>
+  </ProjectExtensions>
+  <Target Name="MyLangs_RT"><MSBuild Projects="MyLangs_RT.dproj" Targets="Build" /></Target>
+  <Target Name="MyLangs_RT:Clean"><MSBuild Projects="MyLangs_RT.dproj" Targets="Clean" /></Target>
+  <Target Name="MyLangs_RT:Make"><MSBuild Projects="MyLangs_RT.dproj" Targets="Make" /></Target>
+  <Target Name="MyLangs_DT"><MSBuild Projects="MyLangs_DT.dproj" Targets="Build" /></Target>
+  <Target Name="MyLangs_DT:Clean"><MSBuild Projects="MyLangs_DT.dproj" Targets="Clean" /></Target>
+  <Target Name="MyLangs_DT:Make"><MSBuild Projects="MyLangs_DT.dproj" Targets="Make" /></Target>
+  <Target Name="Build"><CallTarget Targets="MyLangs_RT;MyLangs_DT" /></Target>
+  <Target Name="Clean"><CallTarget Targets="MyLangs_RT:Clean;MyLangs_DT:Clean" /></Target>
+  <Target Name="Make"><CallTarget Targets="MyLangs_RT:Make;MyLangs_DT:Make" /></Target>
+  <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" />
+</Project>

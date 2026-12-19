@@ -1,0 +1,20 @@
+﻿package MyLangs_DT;
+
+{$R *.res}
+// Uses the compiler of the IDE or selected SDK.
+{$DESCRIPTION 'MyLangs Localization Component'}
+{$DESIGNONLY}
+{$IMPLICITBUILD OFF}
+
+requires
+  rtl, vcl, vclx, dbrtl, vcldb, designide, FireDAC, FireDACCommon, FireDACCommonDriver, vclFireDAC, FireDACSqliteDriver, MyLangs_RT;
+
+contains
+  uMyLangsDTRegister in 'uMyLangsDTRegister.pas',
+  uSettings in 'uSettings.pas',
+  uLanguages in 'uLanguages.pas',
+  uTDBGrid_Helper in 'uTDBGrid_Helper.pas',
+  uDataManipulation in 'uDataManipulation.pas',
+  uMyLangsDesignSync in 'uMyLangsDesignSync.pas';
+
+end.

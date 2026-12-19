@@ -2,7 +2,7 @@ program Demo;
 
 uses
   Vcl.Forms,
-  uMain in 'uMain.pas' {frmDilDemoX};
+  uMain in 'uMain.pas' {frmDilDemo};
 
 {$R *.res}
 

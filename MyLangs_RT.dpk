@@ -1,0 +1,15 @@
+﻿package MyLangs_RT;
+
+{$R *.res}
+// Uses the compiler of the IDE or selected SDK.
+{$DESCRIPTION 'MyLangs Localization Component'}
+{$RUNONLY}
+{$IMPLICITBUILD OFF}
+
+requires
+  rtl, vcl;
+
+contains
+  MyLangsRT in 'MyLangsRT.pas';
+
+end.
